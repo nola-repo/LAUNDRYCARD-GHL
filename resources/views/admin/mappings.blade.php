@@ -53,6 +53,7 @@
       <a class="admin-action" href="{{ route('admin.installations') }}">OAuth installations</a>
       <button class="admin-action admin-action-primary" type="button" data-confirm-open="auto-map-dialog" aria-haspopup="dialog">Run auto-map</button>
     </div>
+    <x-banner-line />
   </div>
 
   <section class="mapping-section" id="branch-routes" aria-labelledby="branch-routes-title">

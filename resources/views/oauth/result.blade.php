@@ -14,7 +14,7 @@
 </head>
 <body class="oauth-result-page">
 <main class="oauth-result" aria-labelledby="oauth-result-title">
-  <header><x-brand-lockup id-prefix="oauth-result" :inverse="true"/><p>GoHighLevel · Location authorization</p></header>
+  <header><x-brand-lockup id-prefix="oauth-result" :inverse="true"/><p>GoHighLevel · Location authorization</p><x-banner-line /></header>
   <div class="oauth-result-body">
     <span class="oauth-result-mark {{ $ok ? 'is-success' : 'is-error' }}" aria-hidden="true">{{ $ok ? '✓' : '!' }}</span>
     <h1 id="oauth-result-title">{{ $ok ? 'Location connected' : 'Authorization failed' }}</h1>

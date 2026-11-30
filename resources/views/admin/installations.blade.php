@@ -57,6 +57,7 @@
         </a>
       </div>
       <div class="oauth-copy-status" id="oauth-copy-status" role="status" aria-live="polite" hidden></div>
+      <x-banner-line :integration="true" />
   </div>
 
   <section class="oauth-section" aria-labelledby="oauth-connections-heading">

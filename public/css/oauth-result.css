@@ -1,7 +1,7 @@
 /* Authorization receipts use the same brand, controls and surface tokens. */
 body.oauth-result-page { min-height: 100svh; display: grid; place-items: center; margin: 0; padding: 32px 20px; background: var(--bg-canvas); color: var(--text); }
 .oauth-result { width: min(100%,560px); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--clay-hi); box-shadow: 0 16px 48px rgba(36,34,38,.1); overflow: hidden; }
-.oauth-result header { padding: 26px 30px; background: var(--text-title); color: var(--clay-hi); border-bottom: 3px solid var(--accent); }
+.oauth-result header { position: relative; padding: 26px 30px; background: var(--text-title); color: var(--clay-hi); }
 .oauth-result header svg { display: block; width: min(100%,280px); height: auto; }
 .oauth-result header p { margin: 14px 0 0; color: var(--clay-lo); font-size: 11px; }
 .oauth-result-body { padding: 30px; }

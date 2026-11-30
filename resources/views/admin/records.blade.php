@@ -35,7 +35,7 @@
     </div>
     <button type="button" class="admin-action records-export" data-confirm-open="records-export-dialog" aria-haspopup="dialog" hidden>Export CSV</button>
     <noscript><a href="{{ route('admin.records.export', request()->except(['page', 'per_page', 'columns', 'customize'])) }}" class="admin-action records-export">Export CSV</a></noscript>
-    <div class="records-live-bar__progress" id="records-live-progress" aria-hidden="true"></div>
+    <x-banner-line :progress="true" fill-id="records-live-progress" />
   </div>
 
   @php

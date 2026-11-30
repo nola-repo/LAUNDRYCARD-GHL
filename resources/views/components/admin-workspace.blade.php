@@ -18,6 +18,7 @@
     <a class="workspace-toolbar-title" href="#workspace-top">{{ $title }}</a>
     @isset($navigation)<nav aria-label="Page sections">{{ $navigation }}</nav>@endisset
     @isset($actions)<div class="workspace-toolbar-actions">{{ $actions }}</div>@endisset
+    <x-banner-line />
   </div>
   {{ $slot }}
 </div>

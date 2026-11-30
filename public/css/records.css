@@ -12,7 +12,7 @@
 .records-hero-note { max-width: 250px; padding-left: 24px; border-left: 1px solid rgba(255,255,255,.18); font-size: 11px; line-height: 1.7; }
 .records-hero-note span { display: block; color: var(--accent-light); font-weight: 700; }
 .records-hero-note strong { display: block; margin-top: 5px; font-weight: 400; color: var(--clay-lo); }
-.records-page .records-live-bar { position: sticky; top: var(--records-sticky-top); z-index: 30; display: flex; align-items: center; gap: 16px; margin: 0 0 28px; padding: 14px 24px 17px; overflow: visible; border-top: 1px solid rgba(255,255,255,.16); border-radius: 0 0 18px 18px; background: var(--text-title); color: var(--clay-hi); box-shadow: 0 8px 18px rgba(36,34,38,.12); }
+.records-page .records-live-bar { position: sticky; top: var(--records-sticky-top); z-index: 30; display: flex; align-items: center; gap: 16px; margin: 0 0 28px; padding: 14px 24px var(--banner-line-space); overflow: visible; border-top: 1px solid rgba(255,255,255,.16); border-radius: 0 0 18px 18px; background: var(--text-title); color: var(--clay-hi); box-shadow: 0 8px 18px rgba(36,34,38,.12); }
 .records-toolbar-title { flex: none; color: var(--clay-hi); font-size: 13px; font-weight: 800; letter-spacing: -.025em; }
 .records-toolbar-title:hover { color: var(--clay-hi); }
 .records-page .records-live-bar__inner { flex: 1; min-width: 0; gap: 6px 10px; }
@@ -59,7 +59,6 @@
   .records-export-dialog .admin-confirm-status { padding-inline: 18px; }
   .records-export-dialog .admin-confirm-actions { padding: 8px 18px 16px; }
 }
-.records-page .records-live-bar__progress { max-width: 100%; height: 3px; border-radius: 3px; background: var(--accent); }
 .records-directory-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .records-directory-label h2 { color: var(--text-title); font-size: 15px; letter-spacing: -.025em; }
 .records-directory-label > span { color: var(--text); font-size: 10px; }
@@ -197,7 +196,7 @@
 @media (max-width: 900px) { .records-page { --records-sticky-top: var(--sticky-topbar-height, 65px); } }
 @media (max-width: 760px) {
   .records-hero { padding: 24px 20px; }
-  .records-page .records-live-bar { padding: 12px 16px 15px; gap: 12px; }
+  .records-page .records-live-bar { padding: 12px 16px var(--banner-line-space); gap: 12px; }
   .records-page .records-live-bar__meta { font-size: 9px; }
   #records-live-count { display: none; }
   .records-directory-label { flex-wrap: wrap; gap: 5px; }

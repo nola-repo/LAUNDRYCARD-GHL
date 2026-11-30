@@ -38,7 +38,7 @@
 .mapping-total-locations dd { color: color-mix(in srgb, var(--ghl-blue) 50%, white); }
 
 /* This compact bar is the only sticky page surface. Its geometry stays stable. */
-.mapping-toolbar { position: sticky; top: var(--mapping-sticky-top); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 22px; border: 1px solid var(--text-title); border-top: 1px solid rgba(255,255,255,.18); border-bottom: 3px solid var(--accent); border-radius: 0 0 18px 18px; color: var(--clay-hi); background: var(--text-title); box-shadow: 0 8px 18px rgba(36,34,38,.12); }
+.mapping-toolbar { position: sticky; top: var(--mapping-sticky-top); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 22px var(--banner-line-space); border: 1px solid var(--text-title); border-top: 1px solid rgba(255,255,255,.18); border-radius: 0 0 18px 18px; color: var(--clay-hi); background: var(--text-title); box-shadow: 0 8px 18px rgba(36,34,38,.12); }
 .mapping-toolbar-title { color: var(--clay-hi); font-size: 13px; font-weight: 800; letter-spacing: -.025em; }
 .mapping-toolbar-title:hover { color: var(--clay-hi); }
 .mapping-toolbar nav { display: flex; align-items: center; gap: 3px; }
@@ -172,7 +172,7 @@
   .mapping-totals { grid-template-columns: 1fr 1fr; gap: 20px 0; }
   .mapping-totals > div { padding-inline: 18px; }
   .mapping-totals > div:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
-  .mapping-toolbar { padding: 10px 12px; justify-content: center; }
+  .mapping-toolbar { padding: 10px 12px var(--banner-line-space); justify-content: center; }
   .mapping-toolbar nav { justify-content: center; width: 100%; }
   .mapping-toolbar nav a { min-height: 36px; }
   .mapping-toolbar-actions { margin: 0; width: 100%; }

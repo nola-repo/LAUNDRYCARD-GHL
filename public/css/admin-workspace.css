@@ -10,7 +10,7 @@
 .workspace-intro { max-width: 650px; color: var(--clay-lo); font-size: 13px; line-height: 1.7; }
 .workspace-hero-context { flex: none; max-width: 240px; padding-left: 24px; border-left: 1px solid rgba(255,255,255,.18); color: var(--clay-lo); font-size: 11px; line-height: 1.7; }
 .workspace-hero-context strong { display: block; margin-bottom: 5px; color: var(--clay-hi); font-size: 14px; }
-.workspace-toolbar { position: sticky; top: var(--workspace-sticky-top); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 22px; margin-bottom: 28px; border-top: 1px solid rgba(255,255,255,.18); border-bottom: 3px solid var(--accent); border-radius: 0 0 18px 18px; color: var(--clay-hi); background: var(--text-title); box-shadow: 0 8px 18px rgba(36,34,38,.12); }
+.workspace-toolbar { position: sticky; top: var(--workspace-sticky-top); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 22px var(--banner-line-space); margin-bottom: 28px; border-top: 1px solid rgba(255,255,255,.18); border-radius: 0 0 18px 18px; color: var(--clay-hi); background: var(--text-title); box-shadow: 0 8px 18px rgba(36,34,38,.12); }
 .workspace-toolbar-title { color: var(--clay-hi); font-size: 13px; font-weight: 800; letter-spacing: -.025em; }
 .workspace-toolbar-title:hover { color: var(--accent-light); }
 .workspace-toolbar nav { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -155,7 +155,7 @@
 @media (max-width:760px) {
   .admin-workspace { --admin-panel-padding: 18px; }
   .workspace-hero { padding: 24px 20px; }
-  .workspace-toolbar { padding: 12px 16px; gap: 8px; }
+  .workspace-toolbar { padding: 12px 16px var(--banner-line-space); gap: 8px; }
   .workspace-toolbar-actions { margin-left: 0; }
   .workspace-toolbar nav a { padding: 6px 8px; }
   .workspace-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
