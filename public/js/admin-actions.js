@@ -17,6 +17,10 @@
     });
     cancel.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => trigger?.focus());
+    if (dialog.dataset.openOnLoad === 'true') {
+      dialog.showModal();
+      (dialog.querySelector('[aria-invalid="true"]') || cancel).focus();
+    }
     dialog.addEventListener('keydown', event => {
       if (event.key !== 'Tab') return;
       const focusable = [...dialog.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]

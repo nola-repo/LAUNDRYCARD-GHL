@@ -108,6 +108,7 @@ html[data-theme="dark"] .ov-hero .ov-primary { color: #bd163b; background: #fffe
 }
 html[data-theme="dark"] body.login-page { background-color: var(--bg-canvas); background-image: radial-gradient(ellipse at 12% 10%,rgba(226,27,65,.1),transparent 45%),radial-gradient(ellipse at 90% 85%,rgba(30,136,229,.08),transparent 40%); }
 html[data-theme="dark"] .login-input-wrap input { background: var(--clay-well); }
+html[data-theme="dark"] :is(.access-reason,.access-decision-textarea) { color: var(--text-title); background: var(--clay-well); border-color: var(--border-medium); }
 html[data-theme="dark"] .login-ticket-art { background: #191a21; }
 
 /* A small porthole: the sun eclipses into a crescent, then releases the palette. */

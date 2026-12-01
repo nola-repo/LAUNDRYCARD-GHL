@@ -26,6 +26,7 @@ No maintained PRD, ADR, or API contract was found in the repository. The Overvie
 | Color theme | `theme-assets` and `theme-toggle` Blade components, `theme.js`, `theme.css` | Persisted browser choice, otherwise OS preference | Sidebar account row, mobile app bar, standalone corner | First paint, persistence, keyboard, cross-tab changes, rapid presses, reduced motion, responsive layouts |
 | Table selection | Not used on Overview | Overview Blade tables | Read-only rows | Keyboard and narrow viewport review |
 | Sign-in form | Laravel auth route/controller, login Blade, and `login.js` | Authentication behavior below | Responsive brand panel, inline field errors, password reveal | Keyboard and narrow viewport review |
+| Admin access request | `AdminAccessRequestController`, `AdminAccessRequest` and auth mailables/views | Verified request state, authenticated admin decision, one-time password setup | Receipt ticket, email-confirmation screen, secure review queue | Email delivery failure/retry, token expiry/reuse, authorization, keyboard, dark mode, narrow viewport |
 | OAuth installations | `admin.installations` Blade view and `HighLevelOAuthService` | OAuth connection lifecycle and encrypted `GhlConnection` fields | Responsive location cards with token, mapping, scope, and error details | Preserve connection actions; confirmation dialog for refresh-all |
 | Scrollbar | Shared admin palette plus Overview geometry | `admin.css`, `overview.css` | Rounded brand-colored thumbs on page, sidebar, and table regions; keyboard-accessible contained table scrolling | Computed style and keyboard scrolling |
 | Record details | One Overview read-only dialog | `overview.blade.php`, `overview.js` | Service card or table record content | Keyboard open, close, Escape, and focus return |
@@ -119,6 +120,14 @@ No maintained PRD, ADR, or API contract was found in the repository. The Overvie
 - Tables reflow into labeled records on smaller screens. Full messages and identifiers wrap; sanitized payloads, run summaries, and attempt histories use native keyboard-accessible disclosures. Null amounts and timestamps say they were not recorded. Negative amounts use a leading minus before the currency symbol. Empty queues do not claim that the whole integration is healthy.
 - API inspection forms retain their existing CSRF-protected routes and do not create or update GHL contacts. Preview submissions are simulated. OAuth verification calls the existing authorization-URL endpoint; successful copy explicitly says it does not test the token endpoint. Use a ten-second timeout, cancellation on page exit, inline success/error/session feedback, safe text rendering, and an enabled retry action after completion.
 - The standalone OAuth result preserves the existing outcome, message, and server-gated development details. Both outcomes link to installations; failure also links to OAuth logs. Show a labeled UTC timestamp and keep all credentials hidden.
+
+## Admin access requests
+
+- The login page links to a public request form for name, email, and an optional reason. It never asks for a password. Requests are rate limited, have a honeypot field, and do not enter the admin queue until the applicant confirms the address with a one-hour, single-use email link.
+- After confirmation, the applicant sees a clear waiting state and receives an in-review email. Current administrators receive a separate notification linking to the authenticated review queue; email links alone cannot approve access.
+- Only verified pending requests can be decided. Approve and decline actions use the shared confirmation dialog. Declines may include a short applicant-facing note. Both outcomes email the applicant, and delivery failures stay visible with a resend action.
+- A newly approved applicant receives a one-time, 24-hour password setup link. The account is created as an administrator only after a valid password is set; existing accounts are promoted after email confirmation and keep their password. Passwords are never emailed.
+- Request and setup token hashes are stored in the database; raw tokens appear only in their single-use email URLs. Token pages use no-store and no-referrer headers. Logged mail transports are rejected for this workflow because they expose one-time links in application logs.
 
 ## Verification
 

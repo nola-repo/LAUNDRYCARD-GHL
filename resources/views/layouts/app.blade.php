@@ -168,6 +168,18 @@
         <span class="nav-label">Branch Mapping</span>
       </a>
 
+      <a id="nav-access-requests" href="{{ route('admin.access-requests.index') }}" class="nav-link {{ request()->routeIs('admin.access-requests.*') ? 'on':'' }}">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="4"></circle>
+            <path d="M3 21v-1a6 6 0 0 1 6-6h1"></path>
+            <path d="m16 17 2 2 4-4"></path>
+            <path d="M15 8h6"></path>
+          </svg>
+        </span>
+        <span class="nav-label">Admin access</span>
+      </a>
+
       <div class="nav-section-label">Data Pipeline</div>
 
       <a id="nav-records" href="{{ route('admin.records') }}" class="nav-link {{ request()->routeIs('admin.records') ? 'on':'' }}">

@@ -3,6 +3,9 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperController;
 use App\Http\Controllers\Admin\MappingController;
+use App\Http\Controllers\Admin\AdminAccessRequestController as AdminAccessReviewController;
+use App\Http\Controllers\AdminAccessRequestController as PublicAdminAccessController;
+use App\Http\Controllers\AdminAccessSetupController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OAuthController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +15,17 @@ Route::redirect('/', '/admin');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
+
+    Route::get('/admin-access/request', [PublicAdminAccessController::class, 'create'])->name('admin-access.request');
+    Route::post('/admin-access/request', [PublicAdminAccessController::class, 'store'])->middleware('throttle:3,10')->name('admin-access.request.store');
+    Route::get('/admin-access/request-sent', [PublicAdminAccessController::class, 'sent'])->name('admin-access.request-sent');
+    Route::get('/admin-access/verify/{token}', [PublicAdminAccessController::class, 'showVerification'])->middleware('throttle:10,1')->name('admin-access.verify');
+    Route::post('/admin-access/verify/{token}', [PublicAdminAccessController::class, 'confirmEmail'])->middleware('throttle:10,1')->name('admin-access.confirm-email');
+    Route::get('/admin-access/in-review', [PublicAdminAccessController::class, 'inReview'])->name('admin-access.in-review');
+    Route::get('/admin-access/link-expired', [PublicAdminAccessController::class, 'linkExpired'])->name('admin-access.link-expired');
+    Route::get('/admin-access/setup/{token}', [AdminAccessSetupController::class, 'show'])->middleware('throttle:10,1')->name('admin-access.setup');
+    Route::post('/admin-access/setup/{token}', [AdminAccessSetupController::class, 'store'])->middleware('throttle:5,1')->name('admin-access.setup.store');
+    Route::get('/admin-access/setup-complete', [AdminAccessSetupController::class, 'complete'])->name('admin-access.setup-complete');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
@@ -193,6 +207,11 @@ Route::get('/cron/{task}', $cronHandler)->whereIn('task', ['discovery', 'queue',
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'overview'])->name('overview');
+    Route::get('/access-requests', [AdminAccessReviewController::class, 'index'])->name('access-requests.index');
+    Route::get('/access-requests/{accessRequest}', [AdminAccessReviewController::class, 'show'])->name('access-requests.show');
+    Route::post('/access-requests/{accessRequest}/approve', [AdminAccessReviewController::class, 'approve'])->name('access-requests.approve');
+    Route::post('/access-requests/{accessRequest}/decline', [AdminAccessReviewController::class, 'decline'])->name('access-requests.decline');
+    Route::post('/access-requests/{accessRequest}/resend-decision', [AdminAccessReviewController::class, 'resendDecision'])->name('access-requests.resend-decision');
     Route::get('/installations', [DashboardController::class, 'installations'])->name('installations');
     Route::get('/mappings', [DashboardController::class, 'mappings'])->name('mappings');
     Route::get('/records/export', [DashboardController::class, 'exportRecords'])->name('records.export');

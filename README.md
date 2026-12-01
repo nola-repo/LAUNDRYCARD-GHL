@@ -31,6 +31,16 @@ php artisan integration:admin admin@example.com --name="Admin"
 
 The command prompts for a password and requires at least 12 characters. Use the email address and password you chose at `/login`. Run the same command to reset an administrator's password or promote an existing user.
 
+People can request access from the `/login` page. They confirm their email, wait for an administrator to review the request in **Admin access**, and receive an email after the decision. Newly approved users set their own password through a one-time link; passwords are never sent by email.
+
+Before enabling requests in a deployment:
+
+1. Apply the database migration with `php artisan migrate --force`.
+2. Configure a delivery-capable mail transport and sender (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME`) in the deployment environment. `MAIL_MAILER=log` is for local inspection only and is rejected for access-request mail.
+3. Set `APP_URL` to the public HTTPS address so email links point to the deployed application.
+
+The app emails all existing administrator accounts. If an email cannot be delivered, the user sees a retryable error during confirmation, or the reviewer can resend a decision email from the request page.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
