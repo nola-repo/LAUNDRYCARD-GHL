@@ -11,8 +11,10 @@
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/admin-actions.css') }}?v={{ filemtime(public_path('css/admin-actions.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/oauth-result.css') }}?v={{ filemtime(public_path('css/oauth-result.css')) }}">
+<x-theme-assets />
 </head>
 <body class="oauth-result-page">
+<div class="theme-standalone"><x-theme-toggle id="result-theme" /></div>
 <main class="oauth-result" aria-labelledby="oauth-result-title">
   <header><x-brand-lockup id-prefix="oauth-result" :inverse="true"/><p>GoHighLevel · Location authorization</p><x-banner-line /></header>
   <div class="oauth-result-body">

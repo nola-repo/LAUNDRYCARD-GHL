@@ -10,9 +10,9 @@
   <x-brand-mark :id-prefix="$idPrefix" x="0" y="0" size="48" aria-hidden="true" />
 
   <text x="50" y="27" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-weight="900" font-size="17" letter-spacing="-.3">
-    <tspan fill="#E21B41">Laundry</tspan><tspan fill="{{ $inverse ? 'var(--bg-canvas)' : '#0f172a' }}">Card</tspan>
+    <tspan fill="#E21B41">Laundry</tspan><tspan fill="{{ $inverse ? '#f1f0f2' : 'var(--text-title)' }}">Card</tspan>
   </text>
-  <text x="50" y="40" font-family="system-ui,-apple-system,sans-serif" font-weight="600" font-size="8" letter-spacing="2.5" fill="{{ $inverse ? 'var(--clay-lo)' : '#64748b' }}">INTEGRATION SUITE</text>
+  <text x="50" y="40" font-family="system-ui,-apple-system,sans-serif" font-weight="600" font-size="8" letter-spacing="2.5" fill="{{ $inverse ? '#d6d0dc' : 'var(--text-muted)' }}">INTEGRATION SUITE</text>
 
   <rect x="176" y="17" width="30" height="2.5" rx="1.25" fill="url(#{{ $idPrefix }}-arrR)"/>
   <polygon points="208,18.25 202,13.5 202,23" fill="#FF5070"/>

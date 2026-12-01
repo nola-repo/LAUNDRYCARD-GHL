@@ -11,8 +11,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ @filemtime(public_path('css/login.css')) }}">
+<x-theme-assets />
 </head>
 <body class="login-page">
+<div class="theme-standalone"><x-theme-toggle id="login-theme" /></div>
 <main class="login-shell">
   <section class="login-ticket" aria-labelledby="login-title">
     <div class="login-ticket-main">

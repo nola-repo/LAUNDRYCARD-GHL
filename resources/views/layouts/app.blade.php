@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
 @stack('styles')
+<x-theme-assets />
 </head>
 <body>
 
@@ -82,9 +83,9 @@
 
       <!-- ── WORDMARK ─────────────────────────────────────── -->
       <text x="50" y="27" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-weight="900" font-size="17" letter-spacing="-.3">
-        <tspan fill="#E21B41">Laundry</tspan><tspan fill="#0f172a">Card</tspan>
+        <tspan fill="#E21B41">Laundry</tspan><tspan fill="var(--text-title)">Card</tspan>
       </text>
-      <text x="50" y="40" font-family="system-ui,-apple-system,sans-serif" font-weight="600" font-size="8" letter-spacing="2.5" fill="#64748b">INTEGRATION SUITE</text>
+      <text x="50" y="40" font-family="system-ui,-apple-system,sans-serif" font-weight="600" font-size="8" letter-spacing="2.5" fill="var(--text-muted)">INTEGRATION SUITE</text>
 
       <!-- ── TRANSFER BRIDGE ──────────────────────────────── -->
       <!-- top arrow → -->
@@ -107,6 +108,7 @@
       </text>
     </svg>
   </div>
+  <x-theme-toggle id="mobile-theme" />
   <button id="mobile-menu-toggle" class="mobile-menu-btn" aria-label="Open navigation menu" aria-controls="app-sidebar" aria-expanded="false">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -234,6 +236,7 @@
             <div class="who-email" title="{{ auth()->user()->email }}">{{ auth()->user()->email }}</div>
             <div class="who-role"><span class="status-indicator-dot"></span> Admin Console</div>
           </div>
+          <x-theme-toggle id="sidebar-theme" />
         </div>
         <form method="post" action="{{ route('logout') }}" class="logout-form">
           @csrf

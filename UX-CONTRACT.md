@@ -15,14 +15,15 @@ No maintained PRD, ADR, or API contract was found in the repository. The Overvie
 ## Visual contract
 
 - Design context: `DESIGN.md`.
-- Runtime owner: `public/css/admin.css` owns shared palette, typography, and shell tokens; `public/css/overview.css` adapts those tokens for the Overview.
+- Runtime owner: `public/css/admin.css` owns shared light palette, typography, and shell tokens; `public/css/theme.css` owns the dark palette adapter and theme control; `public/css/overview.css` adapts shared tokens for the Overview.
 - Token mapping: `DESIGN.md` mirrors shared CSS values. Overview-specific layout, banner, and dialog recipes stay in `overview.css`.
-- Supported theme: light porcelain surfaces with LaundryCard graphite and red-pink brand accents.
+- Supported themes: light porcelain and dark charcoal with LaundryCard graphite and red-pink brand accents. `theme.css` owns the dark token adapter and shared theme-control styling, loaded after page styles.
 
 ## Canonical UI map
 
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 |---|---|---|---|---|
+| Color theme | `theme-assets` and `theme-toggle` Blade components, `theme.js`, `theme.css` | Persisted browser choice, otherwise OS preference | Sidebar account row, mobile app bar, standalone corner | First paint, persistence, keyboard, cross-tab changes, rapid presses, reduced motion, responsive layouts |
 | Table selection | Not used on Overview | Overview Blade tables | Read-only rows | Keyboard and narrow viewport review |
 | Sign-in form | Laravel auth route/controller, login Blade, and `login.js` | Authentication behavior below | Responsive brand panel, inline field errors, password reveal | Keyboard and narrow viewport review |
 | OAuth installations | `admin.installations` Blade view and `HighLevelOAuthService` | OAuth connection lifecycle and encrypted `GhlConnection` fields | Responsive location cards with token, mapping, scope, and error details | Preserve connection actions; confirmation dialog for refresh-all |
@@ -34,6 +35,14 @@ No maintained PRD, ADR, or API contract was found in the repository. The Overvie
 | Compact sticky banners | `sticky-banner.js` with page CSS | Measured banner and mobile topbar heights | OAuth action bar and Branch Mapping action/navigation bar | Desktop/mobile scrolling, anchor offsets, dynamic feedback height |
 | Customer directory | `admin.records`, `admin.records.row`, `records.js`, `records.css` | `DashboardController::records`, `buildRecordsQuery`, and `exportRecords` | Six-column desktop table; labeled tablet/phone records; comfortable/compact density | Server search/filter/paging, clear, disclosures, feed states, native controls, responsive review |
 | CSV export options | `confirm-action` download variant, `admin-actions.js`, `admin.records.export`, `CustomerRecordsCsv` | Existing admin authorization and `buildRecordsQuery` | Native streamed GET download with selected allowlisted columns | Combined filters, all pages, column validation, no-match, keyboard focus, narrow viewport |
+
+## Theme behavior
+
+- Apply the saved `laundrycard.theme` choice before first paint. With no valid saved choice, follow the operating-system color scheme, including later changes. An explicit choice persists across page navigation and reloads. Storage failures must not prevent switching.
+- Synchronize all visible controls and other tabs. Browser history restoration rechecks the saved choice; clearing the preference resumes system behavior. Native form controls use the current `color-scheme`.
+- Buttons remain icon-only with 44px targets, destination-theme accessible names, visible keyboard focus, hover/focus tooltips, and pressed feedback. Desktop and mobile controls use unique SVG mask IDs.
+- Reveal the new palette outward from the pressed icon when View Transitions is available. Reduced-motion preference, hidden pages, unsupported APIs, or API failures switch immediately. Rapid presses keep the latest choice; obsolete callbacks cannot overwrite it. Enabling reduced motion or hiding the page cancels an active reveal safely.
+- The synchronous head script sets the palette before the body renders. Without JavaScript, the existing light UI remains usable and the inactive theme controls stay hidden. Theme changes preserve page geometry, active filters, scroll position, and keyboard focus.
 
 ## Overview behavior
 
@@ -113,6 +122,7 @@ No maintained PRD, ADR, or API contract was found in the repository. The Overvie
 
 ## Verification
 
+- Dark mode: all nine admin screens, sign-in, and OAuth results reviewed with sample data at desktop and 320px; Branch Mapping also reviewed at 800px. No horizontal page overflow. Verified theme persistence through navigation/reload, keyboard activation and focus, synchronized mobile/drawer icons, 44px controls, dark CSV/OAuth/Overview dialogs, Escape focus restoration, native fields, and OAuth failure styling. Nine Node tests cover first-paint choice, OS changes, blocked storage, cross-tab updates, Back restoration, rapid presses, reduced motion, transition fallbacks, and hidden-page cancellation. Full regression suite passed (110 tests, 549 assertions), production build and Blade compilation passed, and strict UI audit reported zero findings. Review used the isolated in-memory preview; physical mobile devices and assistive-technology software were not tested.
 - Inset banner lines: reviewed Customer Records, OAuth Installations, Branch Mapping, Credit History, Integration Logs, Failed Activity, API Activity, and OAuth Diagnostics at desktop and 320px. Lines stayed within their banners, retained at least 13px below controls on phones, and caused no page overflow. Verified sticky anchor clearance, connected/new/offline/session feedback, and the standalone OAuth result. The Overview's existing internal stitched line is unchanged. Dashboard/export/OAuth regression tests passed (33 tests, 261 assertions), along with the production build, Blade compilation, whitespace checks, strict UI audit, and design lint.
 - Operational workspace migration: the full regression suite passed (110 tests, 549 assertions); after the final OAuth-result changes, dashboard/export/OAuth tests passed again (33 tests, 261 assertions). Production build, Blade compilation, JavaScript syntax, PHP formatting for changed files, whitespace checks, strict UI audit (zero findings), and DESIGN.md lint (zero errors/warnings) passed. The full 110-test suite passed again after controller formatting. Browser checks covered desktop and 320px layouts, all five empty states, search/clear and combined filters, date validation, full disclosures, simulated inspection submission and Back recovery, diagnostic success/error/retry, and OAuth result success/failure. OAuth actions remain aligned at 44px on desktop and become 44px icon controls on mobile. Preview data lives only in a guarded in-memory database; external service calls and live inspection actions were not exercised. Native mobile hardware, screen readers, and a full 200% zoom matrix were not tested.
 - CSV options: 19 dashboard/export tests passed (207 assertions). A real browser download with a branch filter contained exactly 10 matching sample rows and the three selected columns. Checked empty selection feedback, Escape/Cancel focus return, unapplied-filter notice, and narrow modal scrolling with reachable actions.
