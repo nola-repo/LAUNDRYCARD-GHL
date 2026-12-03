@@ -9,6 +9,9 @@
     <span class="notification-entry-marker" aria-hidden="true"></span>
     <span class="notification-entry-copy">
       <span class="notification-entry-title">{{ data_get($notification->data, 'title', 'Access update') }}</span>
+      @if((int) data_get($notification->data, 'occurrences', 1) > 1)
+        <span class="notification-event-count">{{ number_format((int) data_get($notification->data, 'occurrences')) }} updates grouped</span>
+      @endif
       <span class="notification-entry-message">{{ data_get($notification->data, 'message', 'There is an update to an admin access request.') }}</span>
       <time class="notification-entry-time" datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->diffForHumans() }}</time>
     </span>

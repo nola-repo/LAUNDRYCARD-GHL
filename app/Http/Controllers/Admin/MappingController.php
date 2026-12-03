@@ -40,6 +40,13 @@ class MappingController extends Controller
                 'data'  => ['location' => $r['location_name'], 'http_status' => $r['http_status']],
             ]);
         } catch (IntegrationException $e) {
+            app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                'ghl_connection_test_failed',
+                'GoHighLevel connection test failed',
+                'A GoHighLevel connection test failed. Review the connection and API activity details.',
+                'warning',
+                routeName: 'admin.installations',
+            );
             return back()->with('error', 'GHL connection test failed: '.$e->getMessage());
         }
     }
@@ -50,9 +57,23 @@ class MappingController extends Controller
         try {
             $fresh = $oauth->refresh($connection, force: true);
             $expiry = $fresh->expires_at ? $fresh->expires_at->diffForHumans() : 'unknown';
+            app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                'ghl_token_refreshed',
+                'GoHighLevel token refreshed',
+                'A GoHighLevel connection token was refreshed successfully.',
+                'success',
+                routeName: 'admin.installations',
+            );
 
             return back()->with('flash_success', "✅ Token for '{$fresh->location_name}' refreshed successfully! Valid until {$fresh->expires_at?->format('M d, Y H:i:s')} UTC ({$expiry}).");
         } catch (\Throwable $e) {
+            app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                'ghl_token_refresh_failed',
+                'GoHighLevel token refresh failed',
+                'A GoHighLevel connection token could not be refreshed. Review the connection status and API activity.',
+                'warning',
+                routeName: 'admin.installations',
+            );
             return back()->with('error', "Failed to refresh token for '{$connection->location_name}': ".$e->getMessage());
         }
     }
@@ -62,9 +83,26 @@ class MappingController extends Controller
     {
         try {
             $summary = $oauth->refreshExpiring(windowSeconds: 86400 * 30, force: true);
+            if ($summary['refreshed'] > 0 || $summary['failed'] > 0) {
+                $needsAttention = $summary['failed'] > 0;
+                app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                    $needsAttention ? 'ghl_token_refresh_failed' : 'ghl_tokens_refreshed',
+                    $needsAttention ? 'Some GoHighLevel tokens need attention' : 'GoHighLevel tokens refreshed',
+                    "{$summary['refreshed']} tokens refreshed; {$summary['skipped']} skipped; {$summary['failed']} failed.",
+                    $needsAttention ? 'warning' : 'success',
+                    routeName: 'admin.installations',
+                );
+            }
 
             return back()->with('flash_success', "✅ Batch token rotation completed: {$summary['refreshed']} refreshed, {$summary['skipped']} skipped, {$summary['failed']} failed.");
         } catch (\Throwable $e) {
+            app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                'ghl_token_refresh_failed',
+                'GoHighLevel token refresh failed',
+                'The batch token refresh could not complete. Review the connection status and API activity.',
+                'warning',
+                routeName: 'admin.installations',
+            );
             return back()->with('error', 'Batch token rotation failed: '.$e->getMessage());
         }
     }
@@ -77,6 +115,13 @@ class MappingController extends Controller
     {
         $request->validate(['confirm' => 'accepted']);
         $oauth->disconnect($connection);
+        app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+            'ghl_connection_disconnected',
+            'GoHighLevel location disconnected',
+            'A GoHighLevel location was disconnected. Its branch mapping remains available for a later reinstall.',
+            'warning',
+            routeName: 'admin.installations',
+        );
 
         return back()->with('status', 'Connection disconnected locally. Reinstall the app to resume sync.');
     }
@@ -94,6 +139,13 @@ class MappingController extends Controller
             $verified = \App\Models\BranchMapping::where('status', \App\Models\BranchMapping::VERIFIED)->count();
 
             if ($mapped > 0) {
+                app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                    'branch_mappings_created',
+                    'Branch mapping updated',
+                    "{$mapped} LaundryCard branch mappings were created and verified.",
+                    'success',
+                    routeName: 'admin.mappings',
+                );
                 return back()->with('status', "✅ Auto-mapping complete: {$mapped} new mapping(s) created. {$verified}/{$total} branches are now verified.");
             }
 

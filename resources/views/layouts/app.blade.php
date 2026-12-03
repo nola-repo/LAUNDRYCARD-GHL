@@ -270,7 +270,7 @@
     </div>
   </aside>
 
-  <main class="main-content">
+  <main class="main-content{{ auth()->user()?->isSuperAdmin() ? ' has-superadmin-notifications' : '' }}">
     @if(auth()->user()?->isSuperAdmin())
       <div class="admin-notification-slot">
         <x-admin-notification-center

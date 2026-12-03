@@ -215,6 +215,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::post('/access-requests/{accessRequest}/decline', [AdminAccessReviewController::class, 'decline'])->name('access-requests.decline');
         Route::post('/access-requests/{accessRequest}/resend-decision', [AdminAccessReviewController::class, 'resendDecision'])->name('access-requests.resend-decision');
         Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/feed', [AdminNotificationController::class, 'feed'])->name('notifications.feed');
         Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read-all');
         Route::post('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
     });

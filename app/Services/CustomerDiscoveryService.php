@@ -140,6 +140,31 @@ class CustomerDiscoveryService
 
         $this->logger->log('discovery.run', ['outcome' => $run->status, 'message' => ($readOnly ? 'read-only ' : '').'discovery finished', 'context' => ['stats' => collect($stats)->except('stores')->all()]]);
 
+        if (! $readOnly) {
+            $newRecords = (int) ($stats['new_records'] ?? 0);
+            $queued = (int) ($stats['queued'] ?? 0);
+            $storesFailed = (int) ($stats['stores_failed'] ?? 0);
+            $needsAttention = in_array($run->status, ['partial', 'failed'], true) || $storesFailed > 0;
+
+            if ($needsAttention || $newRecords > 0 || $queued > 0 || $trigger !== 'schedule' || $run->status === 'completed') {
+                $event = $needsAttention ? 'customer_sync_attention' : ($newRecords > 0 ? 'customer_records_found' : 'customer_sync_completed');
+                $title = $needsAttention ? 'Customer sync needs attention' : ($newRecords > 0 ? 'New customer records found' : 'Customer sync completed');
+                $message = "{$stats['stores_scanned']} stores scanned; {$newRecords} new customer records; {$queued} queued for GoHighLevel sync.";
+                if ($storesFailed > 0) {
+                    $message .= " {$storesFailed} store scans failed.";
+                }
+
+                app(AdminAccessNotificationService::class)->notifyActivity(
+                    $event,
+                    $title,
+                    $message,
+                    $needsAttention ? 'warning' : 'success',
+                    routeName: 'admin.records',
+                    coalesceMinutes: $event === 'customer_sync_completed' && $trigger === 'schedule' ? 60 : 0,
+                );
+            }
+        }
+
         return $run;
     }
 

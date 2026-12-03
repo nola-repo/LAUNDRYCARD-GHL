@@ -38,7 +38,7 @@ Before enabling requests in a deployment:
 1. Apply all database migrations, including the admin access notification table, with `php artisan migrate --force`.
 2. Configure a delivery-capable mail transport and sender (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME`) in the deployment environment. `MAIL_MAILER=log` is for local inspection only and is rejected for access-request mail.
 3. Set `APP_URL` to the public HTTPS address so email links point to the deployed application.
-4. Set `SUPER_ADMIN_EMAIL` to the email of the existing administrator account that owns the review queue. The private notification center records request submission, email confirmation, approval or decline, account activation, and delivery failures.
+4. Set `SUPER_ADMIN_EMAIL` to the email of the existing administrator account that owns the review queue. The private notification center records admin access requests and decisions, customer discovery and contact sync activity, transaction syncs and card reloads, and GoHighLevel connection or token events. Repeated contact sync events are grouped, and the feed refreshes while open in the admin console.
 
 The review email goes to the configured super administrator. If that inbox rejects the message, the verified request still appears in the super administrator’s in-app notifications. If a decision email cannot be delivered, the reviewer can resend it from the request page.
 

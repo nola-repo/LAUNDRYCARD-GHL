@@ -18,6 +18,15 @@ class OAuthController extends Controller
         try {
             $connection = $oauth->handleCallback($request->query());
             $bulkCount = (int) ($connection->getAttribute('agency_bulk_install_count') ?? 0);
+            app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+                'ghl_connection_connected',
+                'GoHighLevel location connected',
+                $bulkCount > 0
+                    ? "{$bulkCount} configured GoHighLevel locations were connected. Assign or verify branch mappings before syncing."
+                    : 'A GoHighLevel location was connected. Confirm its LaundryCard branch mapping before syncing.',
+                'success',
+                routeName: 'admin.installations',
+            );
             $message = $bulkCount > 0
                 ? $bulkCount.' configured GoHighLevel branch location'.($bulkCount === 1 ? '' : 's').' connected.'
                 : 'Location connected'.($connection->location_name ? ': '.$connection->location_name : '').'.';

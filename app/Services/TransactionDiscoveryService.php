@@ -108,6 +108,8 @@ class TransactionDiscoveryService
         $storeResults = [];
         $storesFailed = 0;
         $reloadedQueued = 0;
+        $transactionsInserted = 0;
+        $reloadsInserted = 0;
 
         foreach ($stores as $store) {
             $isOfflineStore = ($store->live_enabled === false && $store->baseline_completed_at === null)
@@ -126,6 +128,8 @@ class TransactionDiscoveryService
                 $res = $this->ingestStore($store, $correlation);
                 $storeResults[$store->store_id] = $res;
                 $reloadedQueued += (int) ($res['reloaded_queued'] ?? 0);
+                $transactionsInserted += (int) ($res['inserted'] ?? 0);
+                $reloadsInserted += (int) ($res['reloads_inserted'] ?? 0);
             } catch (Throwable $e) {
                 $storesFailed++;
                 $storeResults[$store->store_id] = ['error' => class_basename($e), 'message' => Sanitizer::string($e->getMessage(), 200)];
@@ -145,10 +149,44 @@ class TransactionDiscoveryService
         $run->update([
             'status'     => $status,
             'finished_at' => now(),
-            'stats'      => ['stores' => $storeResults, 'stores_failed' => $storesFailed, 'reloaded_queued' => $reloadedQueued],
+            'stats'      => [
+                'stores' => $storeResults,
+                'stores_failed' => $storesFailed,
+                'transactions_inserted' => $transactionsInserted,
+                'reloads_inserted' => $reloadsInserted,
+                'reloaded_queued' => $reloadedQueued,
+            ],
         ]);
 
-        return ['run_id' => $run->id, 'stores' => $storeResults, 'reloaded_queued' => $reloadedQueued];
+        if ($transactionsInserted > 0 || $storesFailed > 0) {
+            $needsAttention = $storesFailed > 0;
+            $event = $needsAttention ? 'transaction_sync_attention' : ($reloadsInserted > 0 ? 'reloads_imported' : 'transactions_imported');
+            $title = $needsAttention
+                ? 'Transaction sync needs attention'
+                : ($reloadsInserted > 0 ? 'New reload activity' : 'New transaction activity');
+            $message = $reloadsInserted > 0
+                ? "{$reloadsInserted} card reload or bonus records imported; {$reloadedQueued} customer records queued for contact sync."
+                : "{$transactionsInserted} new transaction records imported; {$reloadedQueued} customer records queued for contact sync.";
+            if ($storesFailed > 0) {
+                $message .= " {$storesFailed} stores need review.";
+            }
+
+            app(AdminAccessNotificationService::class)->notifyActivity(
+                $event,
+                $title,
+                $message,
+                $needsAttention ? 'warning' : 'success',
+                routeName: 'admin.transactions',
+            );
+        }
+
+        return [
+            'run_id' => $run->id,
+            'stores' => $storeResults,
+            'transactions_inserted' => $transactionsInserted,
+            'reloads_inserted' => $reloadsInserted,
+            'reloaded_queued' => $reloadedQueued,
+        ];
     }
 
     /**
@@ -203,6 +241,7 @@ class TransactionDiscoveryService
         $win = $this->ingestWindow($store, $minDt, $maxDt);
         $raw = array_fill(0, $win['raw_count'], null);
         $inserted = $win['inserted'];
+        $reloadsInserted = $win['reloads_inserted'];
         $duplicates = $win['duplicate'];
         $fieldsConfirmed = $win['fields_confirmed'];
 
@@ -233,6 +272,7 @@ class TransactionDiscoveryService
 
         return [
             'inserted'         => $inserted,
+            'reloads_inserted' => $reloadsInserted,
             'duplicate'        => $duplicates,
             'reloaded_queued'  => $reloadedQueued,
             'window_start'     => $minDt,
@@ -254,11 +294,13 @@ class TransactionDiscoveryService
         $this->recordIdCache = [];
 
         $inserted = 0;
+        $reloadsInserted = 0;
         $duplicates = 0;
         $fieldsConfirmed = false;
         $batch = [];
+        $ingestedAt = now()->toDateTimeString();
 
-        $flush = function () use (&$batch, &$inserted, &$duplicates, $store) {
+        $flush = function () use (&$batch, &$inserted, &$reloadsInserted, &$duplicates, $store, $ingestedAt) {
             if (! $batch) {
                 return;
             }
@@ -266,6 +308,17 @@ class TransactionDiscoveryService
                 $affected = DB::table('laundrycard_transactions')->insertOrIgnore($batch);
                 $inserted += $affected;
                 $duplicates += count($batch) - $affected;
+
+                $reloadRefs = array_values(array_map(
+                    static fn (array $row) => $row['transaction_ref'],
+                    array_filter($batch, static fn (array $row) => in_array($row['transaction_type'], [Tx::TYPE_RELOAD, Tx::TYPE_BONUS], true)),
+                ));
+                if ($reloadRefs !== []) {
+                    $reloadsInserted += DB::table('laundrycard_transactions')
+                        ->whereIn('transaction_ref', $reloadRefs)
+                        ->where('ingested_at', $ingestedAt)
+                        ->count();
+                }
             } catch (Throwable $e) {
                 $this->logger->error('transactions.insert', $e, ['store_id' => $store->store_id]);
             }
@@ -276,7 +329,7 @@ class TransactionDiscoveryService
             if (! is_array($row)) {
                 continue;
             }
-            $normalised = $this->normaliseRow($row, $store);
+            $normalised = $this->normaliseRow($row, $store, $ingestedAt);
             if ($normalised === null) {
                 continue;
             }
@@ -289,7 +342,13 @@ class TransactionDiscoveryService
         }
         $flush();
 
-        return ['inserted' => $inserted, 'duplicate' => $duplicates, 'raw_count' => count($raw), 'fields_confirmed' => $fieldsConfirmed];
+        return [
+            'inserted' => $inserted,
+            'reloads_inserted' => $reloadsInserted,
+            'duplicate' => $duplicates,
+            'raw_count' => count($raw),
+            'fields_confirmed' => $fieldsConfirmed,
+        ];
     }
 
     /**
@@ -335,7 +394,7 @@ class TransactionDiscoveryService
      * Normalise a raw API row into a DB-insertable array.
      * Returns null if the minimum required fields (card number + timestamp) cannot be extracted.
      */
-    private function normaliseRow(array $row, LaundrycardStore $store): ?array
+    private function normaliseRow(array $row, LaundrycardStore $store, string $ingestedAt): ?array
     {
         $cardNumber = $this->pick($row, self::FIELD_CANDIDATES['card_number']);
         $occurredAt = $this->pick($row, self::FIELD_CANDIDATES['occurred_at']);
@@ -396,7 +455,7 @@ class TransactionDiscoveryService
             'mach_no'               => $machNo !== null ? (string) $machNo : null,
             'raw_payload'           => json_encode($row),
             'transaction_ref'       => $ref,
-            'ingested_at'           => now()->toDateTimeString(),
+            'ingested_at'           => $ingestedAt,
             'created_at'            => now()->toDateTimeString(),
             'updated_at'            => now()->toDateTimeString(),
         ];

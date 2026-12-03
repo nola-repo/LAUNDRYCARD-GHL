@@ -3,31 +3,39 @@
   'unreadCount' => 0,
   'totalCount' => 0,
 ])
-<div class="admin-notification-center" data-notification-center>
+<div
+  class="admin-notification-center"
+  data-notification-center
+  data-feed-url="{{ route('admin.notifications.feed') }}"
+  data-latest-id="{{ $preview->first()?->id ?? '' }}"
+  data-unread-count="{{ $unreadCount }}"
+  data-total-count="{{ $totalCount }}"
+  data-latest-updated-at="{{ $preview->first()?->updated_at?->toIso8601String() ?? '' }}"
+>
   <button
-    class="notification-trigger"
+    class="notification-trigger{{ $unreadCount > 0 ? ' has-unread' : '' }}"
     type="button"
     aria-controls="admin-notification-drawer"
     aria-expanded="false"
     aria-label="Notifications{{ $unreadCount ? ', '.$unreadCount.' unread' : '' }}"
+    title="Notifications"
     data-notification-toggle
   >
-    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
       <path d="M10 21h4"></path>
     </svg>
-    <span class="notification-trigger-label">Notifications</span>
     @if($unreadCount > 0)
-      <span class="notification-count" aria-hidden="true">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+      <span class="notification-count" aria-hidden="true" data-notification-count>{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
     @endif
   </button>
 
   <section class="notification-drawer" id="admin-notification-drawer" aria-labelledby="notification-drawer-title" hidden data-notification-drawer>
     <header class="notification-drawer-header">
       <div>
-        <p class="notification-drawer-eyebrow">Access activity</p>
+        <p class="notification-drawer-eyebrow">Live activity</p>
         <h2 id="notification-drawer-title">Notifications</h2>
-        <p class="notification-drawer-summary">
+        <p class="notification-drawer-summary" aria-live="polite" data-notification-summary>
           {{ $unreadCount ? $unreadCount.' unread' : 'You’re all caught up' }}
         </p>
       </div>
@@ -36,34 +44,8 @@
       </button>
     </header>
 
-    @if($unreadCount > 0)
-      <form class="notification-mark-all" method="post" action="{{ route('admin.notifications.read-all') }}">
-        @csrf
-        <button type="submit">Mark all as read</button>
-      </form>
-    @endif
-
-    @if($preview->isNotEmpty())
-      <div class="notification-list" aria-label="Recent access notifications">
-        @foreach($preview->take(5) as $notification)
-          <x-admin-notification-item :notification="$notification" compact />
-        @endforeach
-      </div>
-      @if($totalCount > 5)
-        <a class="notification-show-more" href="{{ route('admin.notifications.index') }}">
-          <span>Show more</span>
-          <span class="notification-show-more-count">{{ $totalCount - 5 }} older</span>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
-        </a>
-      @endif
-    @else
-      <div class="notification-empty">
-        <span class="notification-empty-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
-        </span>
-        <strong>No access updates yet</strong>
-        <p>Verified requests and account changes will appear here.</p>
-      </div>
-    @endif
+    <div class="notification-drawer-content" data-notification-content>
+      @include('admin.notifications._drawer-content', compact('preview', 'unreadCount', 'totalCount'))
+    </div>
   </section>
 </div>

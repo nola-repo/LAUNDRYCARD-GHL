@@ -55,9 +55,15 @@ class SyncSourceRecordJob implements ShouldQueue, ShouldBeUnique
         }
 
         try {
-            $sync->process($record, $this->correlationId, $this->userId);
+            $result = $sync->process($record, $this->correlationId, $this->userId);
+            if (($result['status'] ?? null) === Rec::FAILED) {
+                $this->notifyFailure();
+            } elseif (in_array(($result['status'] ?? null), [Rec::SYNCED_CREATED, Rec::SYNCED_UPDATED], true)) {
+                $this->notifySuccess();
+            }
         } catch (RetryableException $e) {
             if ($this->attempts() >= $this->tries()) {
+                $this->notifyFailure();
                 return; // record stays FAILED and retry_eligible for manual retry
             }
             Rec::whereKey($record->id)->where('processing_status', Rec::FAILED)->update(['processing_status' => Rec::QUEUED]);
@@ -70,5 +76,42 @@ class SyncSourceRecordJob implements ShouldQueue, ShouldBeUnique
     public function failed(Throwable $e): void
     {
         Rec::whereKey($this->recordId)->whereIn('processing_status', [Rec::QUEUED, Rec::PROCESSING])->update(['processing_status' => Rec::FAILED]);
+        $this->notifyFailure();
+    }
+
+    private function notifyFailure(): void
+    {
+        $record = Rec::with('store')->find($this->recordId);
+        if (! $record) {
+            return;
+        }
+
+        $storeId = $record->store?->store_id ?? 'unknown';
+        app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+            'contact_sync_failed',
+            'Contact sync failed',
+            "Customer record #{$record->id} at store {$storeId} could not sync to GoHighLevel. Review its latest attempt in Customer Records.",
+            'warning',
+            routeName: 'admin.records',
+            coalesceMinutes: 5,
+        );
+    }
+
+    private function notifySuccess(): void
+    {
+        $record = Rec::with('store')->find($this->recordId);
+        if (! $record) {
+            return;
+        }
+
+        $storeId = $record->store?->store_id ?? 'unknown';
+        app(\App\Services\AdminAccessNotificationService::class)->notifyActivity(
+            'contact_sync_succeeded',
+            'Customer record synced',
+            "Customer record #{$record->id} at store {$storeId} synced successfully to GoHighLevel.",
+            'success',
+            routeName: 'admin.records',
+            coalesceMinutes: 5,
+        );
     }
 }

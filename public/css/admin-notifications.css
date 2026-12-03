@@ -1,30 +1,30 @@
 .admin-notification-slot {
-  position: relative;
-  z-index: 70;
-  display: flex;
-  justify-content: flex-end;
-  min-height: 46px;
-  margin: -4px 0 14px;
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 1200;
+  pointer-events: none;
 }
 
 .admin-notification-center {
   position: relative;
+  pointer-events: auto;
 }
 
 .notification-trigger {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 9px;
-  padding: 0 13px;
+  position: relative;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  padding: 0;
   border: 1px solid var(--border-medium);
-  border-radius: 12px;
+  border-radius: 50%;
   color: var(--text-title);
   background: var(--clay-hi);
   box-shadow: var(--shadow-out-sm);
   cursor: pointer;
-  font: 600 12px/1 var(--font-sans);
-  transition: border-color var(--transition), background var(--transition), transform var(--transition);
+  transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .notification-trigger:hover {
@@ -33,6 +33,36 @@
 }
 
 .notification-trigger:active { transform: translateY(1px); }
+
+.notification-trigger.has-unread {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-subtle), var(--shadow-out-sm);
+}
+
+.notification-trigger.has-unread::after {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid var(--accent-light);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: notification-ring 2.6s ease-out infinite;
+}
+
+@keyframes notification-ring {
+  0% { opacity: .62; transform: scale(.91); }
+  75%,100% { opacity: 0; transform: scale(1.2); }
+}
+
+.notification-trigger.has-new-notification { animation: notification-arrive .7s ease-out; }
+
+@keyframes notification-arrive {
+  0%,100% { transform: rotate(0); }
+  18% { transform: rotate(10deg); }
+  36% { transform: rotate(-9deg); }
+  54% { transform: rotate(6deg); }
+  72% { transform: rotate(-3deg); }
+}
 
 .notification-trigger:focus-visible,
 .notification-close:focus-visible,
@@ -43,14 +73,16 @@
   outline-offset: 3px;
 }
 
-.notification-trigger-label { white-space: nowrap; }
-
 .notification-count {
+  position: absolute;
   display: inline-grid;
-  min-width: 20px;
-  height: 20px;
+  top: -4px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
   place-items: center;
-  padding: 0 5px;
+  padding: 0 4px;
+  border: 2px solid var(--clay-hi);
   border-radius: 999px;
   color: #fff;
   background: var(--accent);
@@ -75,6 +107,13 @@
 }
 
 .notification-drawer[hidden] { display: none; }
+
+.notification-drawer-content {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
 
 .notification-drawer-header {
   display: flex;
@@ -208,6 +247,16 @@
   line-height: 1.45;
 }
 
+.notification-event-count {
+  width: fit-content;
+  padding: 3px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--clay);
+  font: 600 9px/1.2 var(--font-mono);
+}
+
 .notification-entry-message {
   color: var(--text-muted);
   font-size: 11px;
@@ -277,8 +326,8 @@
 .notification-empty--page { padding-block: 56px; }
 
 @media (max-width: 560px) {
-  .admin-notification-slot { min-height: 42px; margin: -1px 0 12px; }
-  .notification-trigger { min-height: 42px; padding-inline: 11px; }
+  .admin-notification-slot { top: 9px; right: 118px; }
+  .notification-trigger { width: 42px; height: 42px; }
   .notification-drawer {
     position: fixed;
     top: 68px;
@@ -293,8 +342,23 @@
   .notification-list--page .notification-entry { padding: 16px; }
 }
 
+@media (min-width: 561px) and (max-width: 900px) {
+  .admin-notification-slot { top: 9px; right: 118px; }
+  .notification-drawer { position: fixed; top: 68px; right: 12px; }
+}
+
+@media (min-width: 901px) {
+  .main-content.has-superadmin-notifications { padding-top: 82px; }
+}
+
+@media (max-width: 900px) {
+  .main-content.has-superadmin-notifications { padding-top: 18px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notification-trigger,
   .notification-entry,
   .notification-show-more { transition: none; }
+  .notification-trigger.has-unread::after,
+  .notification-trigger.has-new-notification { animation: none; }
 }
