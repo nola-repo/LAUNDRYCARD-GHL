@@ -1,10 +1,15 @@
+@props([
+  'preview' => collect(),
+  'unreadCount' => 0,
+  'totalCount' => 0,
+])
 <div class="admin-notification-center" data-notification-center>
   <button
     class="notification-trigger"
     type="button"
     aria-controls="admin-notification-drawer"
     aria-expanded="false"
-    aria-label="Notifications{{ $adminNotificationUnreadCount ? ', '.$adminNotificationUnreadCount.' unread' : '' }}"
+    aria-label="Notifications{{ $unreadCount ? ', '.$unreadCount.' unread' : '' }}"
     data-notification-toggle
   >
     <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -12,8 +17,8 @@
       <path d="M10 21h4"></path>
     </svg>
     <span class="notification-trigger-label">Notifications</span>
-    @if($adminNotificationUnreadCount > 0)
-      <span class="notification-count" aria-hidden="true">{{ $adminNotificationUnreadCount > 99 ? '99+' : $adminNotificationUnreadCount }}</span>
+    @if($unreadCount > 0)
+      <span class="notification-count" aria-hidden="true">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
     @endif
   </button>
 
@@ -23,7 +28,7 @@
         <p class="notification-drawer-eyebrow">Access activity</p>
         <h2 id="notification-drawer-title">Notifications</h2>
         <p class="notification-drawer-summary">
-          {{ $adminNotificationUnreadCount ? $adminNotificationUnreadCount.' unread' : 'You’re all caught up' }}
+          {{ $unreadCount ? $unreadCount.' unread' : 'You’re all caught up' }}
         </p>
       </div>
       <button class="notification-close" type="button" aria-label="Close notifications" data-notification-close>
@@ -31,23 +36,23 @@
       </button>
     </header>
 
-    @if($adminNotificationUnreadCount > 0)
+    @if($unreadCount > 0)
       <form class="notification-mark-all" method="post" action="{{ route('admin.notifications.read-all') }}">
         @csrf
         <button type="submit">Mark all as read</button>
       </form>
     @endif
 
-    @if($adminNotificationPreview->isNotEmpty())
+    @if($preview->isNotEmpty())
       <div class="notification-list" aria-label="Recent access notifications">
-        @foreach($adminNotificationPreview->take(5) as $notification)
+        @foreach($preview->take(5) as $notification)
           <x-admin-notification-item :notification="$notification" compact />
         @endforeach
       </div>
-      @if($adminNotificationTotalCount > 5)
+      @if($totalCount > 5)
         <a class="notification-show-more" href="{{ route('admin.notifications.index') }}">
           <span>Show more</span>
-          <span class="notification-show-more-count">{{ $adminNotificationTotalCount - 5 }} older</span>
+          <span class="notification-show-more-count">{{ $totalCount - 5 }} older</span>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
         </a>
       @endif

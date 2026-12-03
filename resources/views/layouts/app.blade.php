@@ -272,7 +272,13 @@
 
   <main class="main-content">
     @if(auth()->user()?->isSuperAdmin())
-      <div class="admin-notification-slot"><x-admin-notification-center /></div>
+      <div class="admin-notification-slot">
+        <x-admin-notification-center
+          :preview="$adminNotificationPreview ?? collect()"
+          :unread-count="$adminNotificationUnreadCount ?? 0"
+          :total-count="$adminNotificationTotalCount ?? 0"
+        />
+      </div>
     @endif
 
     @if(session('status'))
