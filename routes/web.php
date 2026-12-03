@@ -17,7 +17,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
 
     Route::get('/admin-access/request', [PublicAdminAccessController::class, 'create'])->name('admin-access.request');
-    Route::post('/admin-access/request', [PublicAdminAccessController::class, 'store'])->middleware('throttle:3,10')->name('admin-access.request.store');
+    Route::post('/admin-access/request', [PublicAdminAccessController::class, 'store'])->middleware('throttle:admin-access-request')->name('admin-access.request.store');
     Route::get('/admin-access/request-sent', [PublicAdminAccessController::class, 'sent'])->name('admin-access.request-sent');
     Route::get('/admin-access/verify/{token}', [PublicAdminAccessController::class, 'showVerification'])->middleware('throttle:10,1')->name('admin-access.verify');
     Route::post('/admin-access/verify/{token}', [PublicAdminAccessController::class, 'confirmEmail'])->middleware('throttle:10,1')->name('admin-access.confirm-email');

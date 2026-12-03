@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,6 +34,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('admin-access-request', function (Request $request) {
+            return Limit::perMinutes(10, 5)
+                ->by((string) $request->ip())
+                ->response(function (Request $request) {
+                    return redirect()
+                        ->route('admin-access.request')
+                        ->withInput($request->only('name', 'email', 'reason'))
+                        ->withErrors([
+                            'delivery' => 'Too many requests were sent from this network. Please wait up to 10 minutes before trying again.',
+                        ]);
+                });
+        });
+
         if (config('app.env') === 'production' || str_starts_with(config('app.url', ''), 'https://')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
