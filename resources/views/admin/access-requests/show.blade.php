@@ -5,7 +5,7 @@
 @endpush
 @section('content')
 <x-admin-workspace class="admin-access-workspace" title="Review access request" eyebrow="Account access · Request #{{ $accessRequest->id }}" description="Check the verified contact and request details before deciding.">
-  <x-slot:context><strong>Access changes after approval</strong>New applicants set their own password from a one-time email link.</x-slot:context>
+  <x-slot:context><strong>Super admin review</strong>Approve to grant access; new applicants receive a one-time password setup link.</x-slot:context>
   <x-slot:actions><a class="admin-action" href="{{ route('admin.access-requests.index') }}">All requests</a></x-slot:actions>
 
   @if(session('success'))
@@ -73,3 +73,7 @@
   @endif
 </x-admin-workspace>
 @endsection
+
+@push('scripts')
+  <script src="{{ asset('js/admin-actions.js') }}?v={{ filemtime(public_path('js/admin-actions.js')) }}" defer></script>
+@endpush

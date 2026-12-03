@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeveloperController;
+use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\MappingController;
 use App\Http\Controllers\Admin\AdminAccessRequestController as AdminAccessReviewController;
 use App\Http\Controllers\AdminAccessRequestController as PublicAdminAccessController;
@@ -207,11 +208,16 @@ Route::get('/cron/{task}', $cronHandler)->whereIn('task', ['discovery', 'queue',
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'overview'])->name('overview');
-    Route::get('/access-requests', [AdminAccessReviewController::class, 'index'])->name('access-requests.index');
-    Route::get('/access-requests/{accessRequest}', [AdminAccessReviewController::class, 'show'])->name('access-requests.show');
-    Route::post('/access-requests/{accessRequest}/approve', [AdminAccessReviewController::class, 'approve'])->name('access-requests.approve');
-    Route::post('/access-requests/{accessRequest}/decline', [AdminAccessReviewController::class, 'decline'])->name('access-requests.decline');
-    Route::post('/access-requests/{accessRequest}/resend-decision', [AdminAccessReviewController::class, 'resendDecision'])->name('access-requests.resend-decision');
+    Route::middleware('super-admin')->group(function () {
+        Route::get('/access-requests', [AdminAccessReviewController::class, 'index'])->name('access-requests.index');
+        Route::get('/access-requests/{accessRequest}', [AdminAccessReviewController::class, 'show'])->name('access-requests.show');
+        Route::post('/access-requests/{accessRequest}/approve', [AdminAccessReviewController::class, 'approve'])->name('access-requests.approve');
+        Route::post('/access-requests/{accessRequest}/decline', [AdminAccessReviewController::class, 'decline'])->name('access-requests.decline');
+        Route::post('/access-requests/{accessRequest}/resend-decision', [AdminAccessReviewController::class, 'resendDecision'])->name('access-requests.resend-decision');
+        Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::post('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
+    });
     Route::get('/installations', [DashboardController::class, 'installations'])->name('installations');
     Route::get('/mappings', [DashboardController::class, 'mappings'])->name('mappings');
     Route::get('/records/export', [DashboardController::class, 'exportRecords'])->name('records.export');

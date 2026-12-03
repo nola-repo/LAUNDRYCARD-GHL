@@ -10,6 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
+@if(auth()->user()?->isSuperAdmin())
+<link rel="stylesheet" href="{{ asset('css/admin-notifications.css') }}?v={{ @filemtime(public_path('css/admin-notifications.css')) }}">
+@endif
 @stack('styles')
 <x-theme-assets />
 </head>
@@ -168,6 +171,7 @@
         <span class="nav-label">Branch Mapping</span>
       </a>
 
+      @if(auth()->user()?->isSuperAdmin())
       <a id="nav-access-requests" href="{{ route('admin.access-requests.index') }}" class="nav-link {{ request()->routeIs('admin.access-requests.*') ? 'on':'' }}">
         <span class="nav-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -179,6 +183,7 @@
         </span>
         <span class="nav-label">Admin access</span>
       </a>
+      @endif
 
       <div class="nav-section-label">Data Pipeline</div>
 
@@ -246,7 +251,7 @@
           </div>
           <div class="who-info">
             <div class="who-email" title="{{ auth()->user()->email }}">{{ auth()->user()->email }}</div>
-            <div class="who-role"><span class="status-indicator-dot"></span> Admin Console</div>
+            <div class="who-role"><span class="status-indicator-dot"></span> {{ auth()->user()->isSuperAdmin() ? 'Super Administrator' : 'Admin Console' }}</div>
           </div>
           <x-theme-toggle id="sidebar-theme" />
         </div>
@@ -266,6 +271,10 @@
   </aside>
 
   <main class="main-content">
+    @if(auth()->user()?->isSuperAdmin())
+      <div class="admin-notification-slot"><x-admin-notification-center /></div>
+    @endif
+
     @if(session('status'))
       <div class="flash ok">
         <div class="flash-icon">
@@ -346,6 +355,9 @@
 })();
 </script>
 
+@if(auth()->user()?->isSuperAdmin())
+<script src="{{ asset('js/admin-notifications.js') }}?v={{ @filemtime(public_path('js/admin-notifications.js')) }}" defer></script>
+@endif
 @stack('scripts')
 </body>
 </html>

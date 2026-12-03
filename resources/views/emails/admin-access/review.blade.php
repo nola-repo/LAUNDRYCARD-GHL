@@ -12,7 +12,7 @@
           <div style="margin:0 0 24px;padding:16px;border-left:3px solid #e21b41;background:#fff1f4;color:#514e54;font-size:14px;line-height:1.6;">{{ $accessRequest->reason }}</div>
         @endif
         <p style="margin:0 0 24px;"><a href="{{ route('admin.access-requests.show', $accessRequest) }}" style="display:inline-block;padding:14px 20px;border-radius:10px;background:#e21b41;color:#fff;text-decoration:none;font-size:14px;font-weight:bold;">Review request</a></p>
-        <p style="margin:0;color:#77737a;font-size:12px;line-height:1.6;">Sign in to the admin console to approve or decline. This email does not grant access.</p>
+        <p style="margin:0;color:#77737a;font-size:12px;line-height:1.6;">Sign in as the super administrator to approve or decline. This email does not grant access.</p>
       </td></tr>
     </table></td></tr>
   </table>

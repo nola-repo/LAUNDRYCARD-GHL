@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Schema;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +36,29 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::composer('layouts.app', function ($view): void {
+            $user = auth()->user();
+            if (! $user?->isSuperAdmin()) {
+                return;
+            }
+
+            if (! Schema::hasTable('notifications')) {
+                $view->with([
+                    'adminNotificationPreview' => collect(),
+                    'adminNotificationUnreadCount' => 0,
+                    'adminNotificationTotalCount' => 0,
+                ]);
+
+                return;
+            }
+
+            $view->with([
+                'adminNotificationPreview' => $user->notifications()->latest()->limit(5)->get(),
+                'adminNotificationUnreadCount' => $user->unreadNotifications()->count(),
+                'adminNotificationTotalCount' => $user->notifications()->count(),
+            ]);
+        });
+
         RateLimiter::for('admin-access-request', function (Request $request) {
             return Limit::perMinutes(10, 5)
                 ->by((string) $request->ip())

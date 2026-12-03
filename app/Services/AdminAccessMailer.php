@@ -21,14 +21,17 @@ class AdminAccessMailer
     {
         $this->ensureDeliveryIsConfigured();
 
-        $emails = User::query()->where('is_admin', true)->orderBy('id')->pluck('email');
-        if ($emails->isEmpty()) {
-            throw new RuntimeException('No administrator email recipients are configured.');
+        $superAdminEmail = strtolower(trim((string) config('access.super_admin_email')));
+        $superAdmin = User::query()
+            ->where('is_admin', true)
+            ->whereRaw('LOWER(email) = ?', [$superAdminEmail])
+            ->first();
+
+        if (! $superAdmin) {
+            throw new RuntimeException('The configured super administrator account was not found.');
         }
 
-        foreach ($emails as $email) {
-            Mail::to($email)->send(clone $mail);
-        }
+        Mail::to($superAdmin->email)->send($mail);
     }
 
     private function ensureDeliveryIsConfigured(): void

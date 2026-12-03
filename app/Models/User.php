@@ -47,4 +47,13 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
         ];
     }
+
+    public function isSuperAdmin(): bool
+    {
+        $superAdminEmail = trim((string) config('access.super_admin_email'));
+
+        return $this->is_admin
+            && $superAdminEmail !== ''
+            && strcasecmp(trim($this->email), $superAdminEmail) === 0;
+    }
 }

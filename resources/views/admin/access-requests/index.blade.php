@@ -5,7 +5,7 @@
 @endpush
 @section('content')
 <x-admin-workspace class="admin-access-workspace" title="Admin access requests" eyebrow="Account access · Review queue" description="Review verified requests and decide who can sign in to the integration console.">
-  <x-slot:context><strong>Verified email only</strong>Applicants confirm their address before their request reaches this queue.</x-slot:context>
+  <x-slot:context><strong>Super admin review</strong>Only {{ config('access.super_admin_email') }} can decide access. Applicants confirm their email first.</x-slot:context>
   <x-slot:navigation><a href="#access-pending">Needs review</a><a href="#access-history">Recent decisions</a></x-slot:navigation>
   <x-slot:actions><a class="admin-action" href="{{ route('admin.overview') }}">Overview</a></x-slot:actions>
 

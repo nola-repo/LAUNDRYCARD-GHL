@@ -7,6 +7,7 @@ use App\Mail\AdminAccessRequestDecisionMail;
 use App\Models\AdminAccessRequest;
 use App\Models\User;
 use App\Services\AdminAccessMailer;
+use App\Services\AdminAccessNotificationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class AdminAccessRequestController extends Controller
         return view('admin.access-requests.show', compact('accessRequest'));
     }
 
-    public function approve(AdminAccessRequest $accessRequest, AdminAccessMailer $mailer)
+    public function approve(AdminAccessRequest $accessRequest, AdminAccessMailer $mailer, AdminAccessNotificationService $notifications)
     {
         try {
             DB::transaction(function () use ($accessRequest) {
@@ -71,11 +72,18 @@ class AdminAccessRequestController extends Controller
         }
 
         $accessRequest->refresh();
+        $notifications->notify(
+            $accessRequest,
+            'request_approved',
+            'Access approved',
+            "You approved {$accessRequest->name}'s administrator access request.",
+            'success',
+        );
 
-        return $this->deliverDecision($accessRequest, $mailer, AdminAccessRequest::APPROVED);
+        return $this->deliverDecision($accessRequest, $mailer, $notifications, AdminAccessRequest::APPROVED);
     }
 
-    public function decline(Request $http, AdminAccessRequest $accessRequest, AdminAccessMailer $mailer)
+    public function decline(Request $http, AdminAccessRequest $accessRequest, AdminAccessMailer $mailer, AdminAccessNotificationService $notifications)
     {
         $data = $http->validate([
             'decision_note' => ['nullable', 'string', 'max:500'],
@@ -102,18 +110,25 @@ class AdminAccessRequestController extends Controller
         }
 
         $accessRequest->refresh();
+        $notifications->notify(
+            $accessRequest,
+            'request_declined',
+            'Access request declined',
+            "You declined {$accessRequest->name}'s administrator access request.",
+            'warning',
+        );
 
-        return $this->deliverDecision($accessRequest, $mailer, AdminAccessRequest::DECLINED);
+        return $this->deliverDecision($accessRequest, $mailer, $notifications, AdminAccessRequest::DECLINED);
     }
 
-    public function resendDecision(AdminAccessRequest $accessRequest, AdminAccessMailer $mailer)
+    public function resendDecision(AdminAccessRequest $accessRequest, AdminAccessMailer $mailer, AdminAccessNotificationService $notifications)
     {
         abort_if($accessRequest->status === AdminAccessRequest::PENDING, 409, 'Decide this request before sending a decision email.');
 
-        return $this->deliverDecision($accessRequest, $mailer, $accessRequest->status);
+        return $this->deliverDecision($accessRequest, $mailer, $notifications, $accessRequest->status);
     }
 
-    private function deliverDecision(AdminAccessRequest $accessRequest, AdminAccessMailer $mailer, string $decision)
+    private function deliverDecision(AdminAccessRequest $accessRequest, AdminAccessMailer $mailer, AdminAccessNotificationService $notifications, string $decision)
     {
         $approved = $decision === AdminAccessRequest::APPROVED;
         $existingAccount = false;
@@ -145,6 +160,13 @@ class AdminAccessRequestController extends Controller
             return redirect()->route('admin.access-requests.show', $accessRequest)
                 ->with('success', $approved ? 'Access approved and the applicant has been emailed.' : 'Request declined and the applicant has been emailed.');
         } catch (Throwable $exception) {
+            $notifications->notify(
+                $accessRequest,
+                'decision_email_failed',
+                'Decision email needs attention',
+                "The decision for {$accessRequest->name} was saved, but the email could not be delivered.",
+                'warning',
+            );
             Log::warning('Admin access decision email delivery failed.', [
                 'request_id' => $accessRequest->id,
                 'exception' => $exception::class,

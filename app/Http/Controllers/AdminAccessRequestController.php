@@ -8,6 +8,7 @@ use App\Mail\AdminAccessRequestVerificationMail;
 use App\Models\AdminAccessRequest;
 use App\Models\User;
 use App\Services\AdminAccessMailer;
+use App\Services\AdminAccessNotificationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class AdminAccessRequestController extends Controller
         return view('auth.admin-access-request');
     }
 
-    public function store(Request $http, AdminAccessMailer $mailer)
+    public function store(Request $http, AdminAccessMailer $mailer, AdminAccessNotificationService $notifications)
     {
         $data = $http->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -51,6 +52,7 @@ class AdminAccessRequestController extends Controller
             return redirect()->route('admin-access.request-sent');
         }
 
+        $isNewRequest = $existing === null;
         $token = Str::random(64);
         $accessRequest = $existing ?? new AdminAccessRequest;
         $accessRequest->fill([
@@ -64,9 +66,25 @@ class AdminAccessRequestController extends Controller
             'receipt_email_sent_at' => null,
         ])->save();
 
+        if ($isNewRequest) {
+            $notifications->notify(
+                $accessRequest,
+                'request_submitted',
+                'New admin access request',
+                "{$accessRequest->name} requested access. Their email still needs confirmation.",
+            );
+        }
+
         try {
             $mailer->send($email, new AdminAccessRequestVerificationMail($accessRequest, $token));
         } catch (Throwable $exception) {
+            $notifications->notify(
+                $accessRequest,
+                'confirmation_email_failed',
+                'Confirmation email needs attention',
+                "LaundryCard could not send the confirmation email to {$accessRequest->email}.",
+                'warning',
+            );
             Log::warning('Admin access verification email delivery failed.', [
                 'request_id' => $accessRequest->id,
                 'exception' => $exception::class,
@@ -96,10 +114,12 @@ class AdminAccessRequestController extends Controller
         ]);
     }
 
-    public function confirmEmail(string $token, AdminAccessMailer $mailer)
+    public function confirmEmail(string $token, AdminAccessMailer $mailer, AdminAccessNotificationService $notifications)
     {
+        $newlyVerified = false;
+
         try {
-            $accessRequest = DB::transaction(function () use ($token) {
+            $accessRequest = DB::transaction(function () use ($token, &$newlyVerified) {
                 $accessRequest = AdminAccessRequest::query()
                     ->where('verification_token_hash', hash('sha256', $token))
                     ->where('status', AdminAccessRequest::PENDING)
@@ -107,15 +127,40 @@ class AdminAccessRequestController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                $newlyVerified = $accessRequest->email_verified_at === null;
                 $accessRequest->email_verified_at ??= now();
                 $accessRequest->save();
 
                 return $accessRequest;
             });
 
+            if ($newlyVerified) {
+                $notifications->notify(
+                    $accessRequest,
+                    'request_verified',
+                    'Request ready for review',
+                    "{$accessRequest->name} confirmed their email and is waiting for your decision.",
+                    'success',
+                );
+            }
+
             if (! $accessRequest->admin_notified_at) {
-                $mailer->notifyAdmins(new AdminAccessRequestReviewMail($accessRequest));
-                $accessRequest->forceFill(['admin_notified_at' => now()])->save();
+                try {
+                    $mailer->notifyAdmins(new AdminAccessRequestReviewMail($accessRequest));
+                    $accessRequest->forceFill(['admin_notified_at' => now()])->save();
+                } catch (Throwable $exception) {
+                    Log::warning('Super administrator review email delivery failed.', [
+                        'request_id' => $accessRequest->id,
+                        'exception' => $exception::class,
+                    ]);
+                    $notifications->notify(
+                        $accessRequest,
+                        'review_email_failed',
+                        'Review email needs attention',
+                        'The request is in your queue, but the review email could not be delivered. Open notifications to review it.',
+                        'warning',
+                    );
+                }
             }
 
             if (! $accessRequest->receipt_email_sent_at) {
@@ -130,6 +175,15 @@ class AdminAccessRequestController extends Controller
         } catch (ModelNotFoundException) {
             return redirect()->route('admin-access.link-expired');
         } catch (Throwable $exception) {
+            if (isset($accessRequest)) {
+                $notifications->notify(
+                    $accessRequest,
+                    'receipt_email_failed',
+                    'Applicant update email needs attention',
+                    'The request was confirmed, but the applicant’s in-review email could not be delivered.',
+                    'warning',
+                );
+            }
             Log::warning('Admin access request notification delivery failed.', [
                 'request_id' => isset($accessRequest) ? $accessRequest->id : null,
                 'exception' => $exception::class,

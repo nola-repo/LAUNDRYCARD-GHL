@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AdminAccessRequest;
 use App\Models\User;
+use App\Services\AdminAccessNotificationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,14 +26,14 @@ class AdminAccessSetupController extends Controller
         ]);
     }
 
-    public function store(Request $http, string $token)
+    public function store(Request $http, string $token, AdminAccessNotificationService $notifications)
     {
         $data = $http->validate([
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
         try {
-            DB::transaction(function () use ($token, $data) {
+            $accessRequest = DB::transaction(function () use ($token, $data) {
                 $accessRequest = $this->findSetupRequest($token, lock: true);
                 if (! $accessRequest) {
                     throw new ModelNotFoundException;
@@ -64,10 +65,20 @@ class AdminAccessSetupController extends Controller
                     'setup_token_hash' => null,
                     'setup_expires_at' => null,
                 ])->save();
+
+                return $accessRequest;
             });
         } catch (ModelNotFoundException) {
             return redirect()->route('admin-access.link-expired');
         }
+
+        $notifications->notify(
+            $accessRequest,
+            'account_activated',
+            'Admin account activated',
+            "{$accessRequest->name} completed password setup and can now sign in.",
+            'success',
+        );
 
         return redirect()->route('admin-access.setup-complete');
     }
